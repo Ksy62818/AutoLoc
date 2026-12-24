@@ -1,11 +1,11 @@
 package tn.esprit.autoloc.service;
 
-import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IClientRepository;
 
 @Service
@@ -16,41 +16,52 @@ public class ClientServiceImpl implements IClientService {
     private final IClientRepository clientRepository;
 
     @Override
-    public Client addClient(Client client) {
-        return clientRepository.save(client);
+    public Client create(Client e) {
+        if (e.getIdClient() != null) {
+            throw new IllegalArgumentException("Un nouvel objet ne doit pas avoir d'identifiant");
+        }
+        validate(e);
+        return clientRepository.save(e);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Client> getAllClients() {
-        return clientRepository.findAll();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Client getClientById(Long id) {
+    public Client findById(Long id) {
         return findExisting(id);
     }
 
     @Override
-    public Client updateClient(Long id, Client client) {
+    @Transactional(readOnly = true)
+    public List<Client> findAll() {
+        return clientRepository.findAll();
+    }
+
+    @Override
+    public Client update(Long id, Client e) {
         Client existing = findExisting(id);
-        existing.setNom(client.getNom());
-        existing.setPrenom(client.getPrenom());
-        existing.setEmail(client.getEmail());
-        existing.setTelephone(client.getTelephone());
-        existing.setNumPermis(client.getNumPermis());
-        existing.setDateInscription(client.getDateInscription());
+        validate(e);
+        existing.setNom(e.getNom());
+        existing.setPrenom(e.getPrenom());
+        existing.setEmail(e.getEmail());
+        existing.setTelephone(e.getTelephone());
+        existing.setNumPermis(e.getNumPermis());
+        existing.setDateInscription(e.getDateInscription());
         return clientRepository.save(existing);
     }
 
     @Override
-    public void deleteClient(Long id) {
-        clientRepository.deleteById(id);
+    public void deleteById(Long id) {
+        clientRepository.delete(findExisting(id));
+    }
+
+    private void validate(Client e) {
+        if ((e.getNom() == null || e.getNom().isBlank()) || (e.getEmail() == null || e.getEmail().isBlank())) {
+            throw new IllegalArgumentException("Le nom et l'e-mail sont obligatoires");
+        }
     }
 
     private Client findExisting(Long id) {
         return clientRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Client introuvable : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Client", id));
     }
 }
