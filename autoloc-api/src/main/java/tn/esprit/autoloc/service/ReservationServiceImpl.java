@@ -51,7 +51,12 @@ public class ReservationServiceImpl implements IReservationService {
 
     @Override
     public void deleteById(Long id) {
-        reservationRepository.delete(findExisting(id));
+        Reservation existing = findExisting(id);
+        // Rompre le lien bidirectionnel : le contrat est conservé
+        if (existing.getContrat() != null) {
+            existing.getContrat().setReservation(null);
+        }
+        reservationRepository.delete(existing);
     }
 
     private void validate(Reservation e) {

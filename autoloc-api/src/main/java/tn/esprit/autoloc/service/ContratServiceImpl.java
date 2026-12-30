@@ -51,7 +51,12 @@ public class ContratServiceImpl implements IContratService {
 
     @Override
     public void deleteById(Long id) {
-        contratRepository.delete(findExisting(id));
+        Contrat existing = findExisting(id);
+        // Détacher la réservation (conservée) ; les paiements sont supprimés par cascade
+        if (existing.getReservation() != null) {
+            existing.getReservation().setContrat(null);
+        }
+        contratRepository.delete(existing);
     }
 
     private void validate(Contrat e) {
