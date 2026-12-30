@@ -6,7 +6,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.EquipementMapper;
 import tn.esprit.autoloc.repository.IEquipementRepository;
+import tn.esprit.autoloc.web.dto.EquipementRequest;
+import tn.esprit.autoloc.web.dto.EquipementResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -14,45 +17,36 @@ import tn.esprit.autoloc.repository.IEquipementRepository;
 public class EquipementServiceImpl implements IEquipementService {
 
     private final IEquipementRepository equipementRepository;
+    private final EquipementMapper equipementMapper;
 
     @Override
-    public Equipement create(Equipement e) {
-        if (e.getIdEquipement() != null) {
-            throw new IllegalArgumentException("Un nouvel objet ne doit pas avoir d'identifiant");
-        }
-        validate(e);
-        return equipementRepository.save(e);
+    public EquipementResponse create(EquipementRequest request) {
+        Equipement equipement = equipementMapper.toEntity(request);
+        return equipementMapper.toResponse(equipementRepository.save(equipement));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Equipement findById(Long id) {
-        return findExisting(id);
+    public EquipementResponse findById(Long id) {
+        return equipementMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Equipement> findAll() {
-        return equipementRepository.findAll();
+    public List<EquipementResponse> findAll() {
+        return equipementRepository.findAll().stream().map(equipementMapper::toResponse).toList();
     }
 
     @Override
-    public Equipement update(Long id, Equipement e) {
-        Equipement existing = findExisting(id);
-        validate(e);
-        existing.setLibelle(e.getLibelle());
-        return equipementRepository.save(existing);
+    public EquipementResponse update(Long id, EquipementRequest request) {
+        Equipement equipement = findExisting(id);
+        equipementMapper.update(request, equipement);
+        return equipementMapper.toResponse(equipementRepository.save(equipement));
     }
 
     @Override
     public void deleteById(Long id) {
         equipementRepository.delete(findExisting(id));
-    }
-
-    private void validate(Equipement e) {
-        if ((e.getLibelle() == null || e.getLibelle().isBlank())) {
-            throw new IllegalArgumentException("Le libellé est obligatoire");
-        }
     }
 
     private Equipement findExisting(Long id) {

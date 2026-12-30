@@ -6,7 +6,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.web.dto.AgenceRequest;
+import tn.esprit.autoloc.web.dto.AgenceResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -14,48 +17,36 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 public class AgenceServiceImpl implements IAgenceService {
 
     private final IAgenceRepository agenceRepository;
+    private final AgenceMapper agenceMapper;
 
     @Override
-    public Agence create(Agence e) {
-        if (e.getIdAgence() != null) {
-            throw new IllegalArgumentException("Un nouvel objet ne doit pas avoir d'identifiant");
-        }
-        validate(e);
-        return agenceRepository.save(e);
+    public AgenceResponse create(AgenceRequest request) {
+        Agence agence = agenceMapper.toEntity(request);
+        return agenceMapper.toResponse(agenceRepository.save(agence));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Agence findById(Long id) {
-        return findExisting(id);
+    public AgenceResponse findById(Long id) {
+        return agenceMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Agence> findAll() {
-        return agenceRepository.findAll();
+    public List<AgenceResponse> findAll() {
+        return agenceRepository.findAll().stream().map(agenceMapper::toResponse).toList();
     }
 
     @Override
-    public Agence update(Long id, Agence e) {
-        Agence existing = findExisting(id);
-        validate(e);
-        existing.setNom(e.getNom());
-        existing.setVille(e.getVille());
-        existing.setAdresse(e.getAdresse());
-        existing.setTelephone(e.getTelephone());
-        return agenceRepository.save(existing);
+    public AgenceResponse update(Long id, AgenceRequest request) {
+        Agence agence = findExisting(id);
+        agenceMapper.update(request, agence);
+        return agenceMapper.toResponse(agenceRepository.save(agence));
     }
 
     @Override
     public void deleteById(Long id) {
         agenceRepository.delete(findExisting(id));
-    }
-
-    private void validate(Agence e) {
-        if ((e.getNom() == null || e.getNom().isBlank()) || (e.getVille() == null || e.getVille().isBlank()) || (e.getAdresse() == null || e.getAdresse().isBlank())) {
-            throw new IllegalArgumentException("Le nom, la ville et l'adresse sont obligatoires");
-        }
     }
 
     private Agence findExisting(Long id) {

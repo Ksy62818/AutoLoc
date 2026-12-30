@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,8 +20,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.web.dto.ContratRequest;
+import tn.esprit.autoloc.web.dto.ContratResponse;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 
 @Tag(name = "Contrats", description = "Gestion des contrats de location")
@@ -34,7 +36,7 @@ public class ContratController {
     @Operation(summary = "Lister les contrats")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<Contrat> findAll() {
+    public List<ContratResponse> findAll() {
         return contratService.findAll();
     }
 
@@ -43,15 +45,13 @@ public class ContratController {
     @ApiResponse(responseCode = "404", description = "Contrat introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public Contrat findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public ContratResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return contratService.findById(id);
     }
 
     @Operation(summary = "Créer un contrat")
     @ApiResponse(responseCode = "201", description = "Contrat créé")
-    @ApiResponse(responseCode = "400", description = "Montant total absent ou négatif, ou identifiant fourni",
-            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+    @ApiResponse(responseCode = "400", description = "Données invalides (détail par champ)",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
@@ -75,17 +75,15 @@ public class ContratController {
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Contrat create(@RequestBody Contrat contrat) {
-        return contratService.create(contrat);
+    public ContratResponse create(@Valid @RequestBody ContratRequest request) {
+        return contratService.create(request);
     }
 
     @Operation(summary = "Modifier un contrat")
     @ApiResponse(responseCode = "200", description = "Contrat modifié")
-    @ApiResponse(responseCode = "400", description = "Montant total absent ou négatif",
+    @ApiResponse(responseCode = "400", description = "Données invalides (détail par champ)",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @ApiResponse(responseCode = "404", description = "Contrat introuvable",
-            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
@@ -96,8 +94,8 @@ public class ContratController {
                     }
                     """)))
     @PutMapping("/{id}")
-    public Contrat update(@Parameter(description = "Identifiant") @PathVariable Long id, @RequestBody Contrat contrat) {
-        return contratService.update(id, contrat);
+    public ContratResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody ContratRequest request) {
+        return contratService.update(id, request);
     }
 
     @Operation(summary = "Supprimer un contrat")

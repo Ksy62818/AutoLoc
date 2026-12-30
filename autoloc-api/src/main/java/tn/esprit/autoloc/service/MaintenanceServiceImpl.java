@@ -6,7 +6,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.MaintenanceMapper;
 import tn.esprit.autoloc.repository.IMaintenanceRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
+import tn.esprit.autoloc.web.dto.MaintenanceRequest;
+import tn.esprit.autoloc.web.dto.MaintenanceResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -14,37 +18,36 @@ import tn.esprit.autoloc.repository.IMaintenanceRepository;
 public class MaintenanceServiceImpl implements IMaintenanceService {
 
     private final IMaintenanceRepository maintenanceRepository;
+    private final IVehiculeRepository vehiculeRepository;
+    private final MaintenanceMapper maintenanceMapper;
 
     @Override
-    public Maintenance create(Maintenance e) {
-        if (e.getIdMaintenance() != null) {
-            throw new IllegalArgumentException("Un nouvel objet ne doit pas avoir d'identifiant");
-        }
-        validate(e);
-        return maintenanceRepository.save(e);
+    public MaintenanceResponse create(MaintenanceRequest request) {
+        validate(request);
+        Maintenance maintenance = maintenanceMapper.toEntity(request);
+        associer(request, maintenance);
+        return maintenanceMapper.toResponse(maintenanceRepository.save(maintenance));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Maintenance findById(Long id) {
-        return findExisting(id);
+    public MaintenanceResponse findById(Long id) {
+        return maintenanceMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Maintenance> findAll() {
-        return maintenanceRepository.findAll();
+    public List<MaintenanceResponse> findAll() {
+        return maintenanceRepository.findAll().stream().map(maintenanceMapper::toResponse).toList();
     }
 
     @Override
-    public Maintenance update(Long id, Maintenance e) {
-        Maintenance existing = findExisting(id);
-        validate(e);
-        existing.setDateDebut(e.getDateDebut());
-        existing.setDateFin(e.getDateFin());
-        existing.setDescription(e.getDescription());
-        existing.setVehicule(e.getVehicule());
-        return maintenanceRepository.save(existing);
+    public MaintenanceResponse update(Long id, MaintenanceRequest request) {
+        Maintenance maintenance = findExisting(id);
+        validate(request);
+        maintenanceMapper.update(request, maintenance);
+        associer(request, maintenance);
+        return maintenanceMapper.toResponse(maintenanceRepository.save(maintenance));
     }
 
     @Override
@@ -52,10 +55,15 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         maintenanceRepository.delete(findExisting(id));
     }
 
-    private void validate(Maintenance e) {
-        if (e.getDateDebut() == null || (e.getDateFin() != null && e.getDateFin().isBefore(e.getDateDebut()))) {
-            throw new IllegalArgumentException("Dates de maintenance invalides");
+    private void validate(MaintenanceRequest request) {
+        if (request.dateFin() != null && request.dateFin().isBefore(request.dateDebut())) {
+            throw new IllegalArgumentException("La date de fin ne doit pas précéder la date de début");
         }
+    }
+
+    private void associer(MaintenanceRequest request, Maintenance maintenance) {
+        maintenance.setVehicule(vehiculeRepository.findById(request.idVehicule())
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", request.idVehicule())));
     }
 
     private Maintenance findExisting(Long id) {

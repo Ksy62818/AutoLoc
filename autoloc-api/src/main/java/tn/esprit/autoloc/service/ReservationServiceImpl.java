@@ -6,7 +6,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.ReservationMapper;
+import tn.esprit.autoloc.repository.IClientRepository;
+import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
+import tn.esprit.autoloc.web.dto.ReservationRequest;
+import tn.esprit.autoloc.web.dto.ReservationResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -14,39 +20,38 @@ import tn.esprit.autoloc.repository.IReservationRepository;
 public class ReservationServiceImpl implements IReservationService {
 
     private final IReservationRepository reservationRepository;
+    private final IClientRepository clientRepository;
+    private final IVehiculeRepository vehiculeRepository;
+    private final IContratRepository contratRepository;
+    private final ReservationMapper reservationMapper;
 
     @Override
-    public Reservation create(Reservation e) {
-        if (e.getIdReservation() != null) {
-            throw new IllegalArgumentException("Un nouvel objet ne doit pas avoir d'identifiant");
-        }
-        validate(e);
-        return reservationRepository.save(e);
+    public ReservationResponse create(ReservationRequest request) {
+        validate(request);
+        Reservation reservation = reservationMapper.toEntity(request);
+        associer(request, reservation);
+        return reservationMapper.toResponse(reservationRepository.save(reservation));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Reservation findById(Long id) {
-        return findExisting(id);
+    public ReservationResponse findById(Long id) {
+        return reservationMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Reservation> findAll() {
-        return reservationRepository.findAll();
+    public List<ReservationResponse> findAll() {
+        return reservationRepository.findAll().stream().map(reservationMapper::toResponse).toList();
     }
 
     @Override
-    public Reservation update(Long id, Reservation e) {
-        Reservation existing = findExisting(id);
-        validate(e);
-        existing.setDateDebut(e.getDateDebut());
-        existing.setDateFin(e.getDateFin());
-        existing.setStatut(e.getStatut());
-        existing.setClient(e.getClient());
-        existing.setVehicule(e.getVehicule());
-        existing.setContrat(e.getContrat());
-        return reservationRepository.save(existing);
+    public ReservationResponse update(Long id, ReservationRequest request) {
+        Reservation reservation = findExisting(id);
+        validate(request);
+        reservationMapper.update(request, reservation);
+        associer(request, reservation);
+        return reservationMapper.toResponse(reservationRepository.save(reservation));
     }
 
     @Override
@@ -59,10 +64,19 @@ public class ReservationServiceImpl implements IReservationService {
         reservationRepository.delete(existing);
     }
 
-    private void validate(Reservation e) {
-        if (e.getDateDebut() == null || e.getDateFin() == null || e.getDateFin().isBefore(e.getDateDebut())) {
-            throw new IllegalArgumentException("Dates invalides : la date de fin ne doit pas précéder la date de début");
+    private void validate(ReservationRequest request) {
+        if (request.dateFin().isBefore(request.dateDebut())) {
+            throw new IllegalArgumentException("La date de fin ne doit pas précéder la date de début");
         }
+    }
+
+    private void associer(ReservationRequest request, Reservation reservation) {
+        reservation.setClient(clientRepository.findById(request.idClient())
+                .orElseThrow(() -> new ResourceNotFoundException("Client", request.idClient())));
+        reservation.setVehicule(vehiculeRepository.findById(request.idVehicule())
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", request.idVehicule())));
+        reservation.setContrat(request.idContrat() == null ? null : contratRepository.findById(request.idContrat())
+                .orElseThrow(() -> new ResourceNotFoundException("Contrat", request.idContrat())));
     }
 
     private Reservation findExisting(Long id) {

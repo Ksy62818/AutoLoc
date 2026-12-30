@@ -1,12 +1,20 @@
 package tn.esprit.autoloc.service;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.VehiculeMapper;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
+import tn.esprit.autoloc.web.dto.VehiculeRequest;
+import tn.esprit.autoloc.web.dto.VehiculeResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -14,40 +22,35 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 public class VehiculeServiceImpl implements IVehiculeService {
 
     private final IVehiculeRepository vehiculeRepository;
+    private final IAgenceRepository agenceRepository;
+    private final IEquipementRepository equipementRepository;
+    private final VehiculeMapper vehiculeMapper;
 
     @Override
-    public Vehicule create(Vehicule e) {
-        if (e.getIdVehicule() != null) {
-            throw new IllegalArgumentException("Un nouvel objet ne doit pas avoir d'identifiant");
-        }
-        validate(e);
-        return vehiculeRepository.save(e);
+    public VehiculeResponse create(VehiculeRequest request) {
+        Vehicule vehicule = vehiculeMapper.toEntity(request);
+        associer(request, vehicule);
+        return vehiculeMapper.toResponse(vehiculeRepository.save(vehicule));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Vehicule findById(Long id) {
-        return findExisting(id);
+    public VehiculeResponse findById(Long id) {
+        return vehiculeMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Vehicule> findAll() {
-        return vehiculeRepository.findAll();
+    public List<VehiculeResponse> findAll() {
+        return vehiculeRepository.findAll().stream().map(vehiculeMapper::toResponse).toList();
     }
 
     @Override
-    public Vehicule update(Long id, Vehicule e) {
-        Vehicule existing = findExisting(id);
-        validate(e);
-        existing.setImmatriculation(e.getImmatriculation());
-        existing.setMarque(e.getMarque());
-        existing.setModele(e.getModele());
-        existing.setCategorie(e.getCategorie());
-        existing.setTarifJournalier(e.getTarifJournalier());
-        existing.setStatut(e.getStatut());
-        existing.setAgence(e.getAgence());
-        return vehiculeRepository.save(existing);
+    public VehiculeResponse update(Long id, VehiculeRequest request) {
+        Vehicule vehicule = findExisting(id);
+        vehiculeMapper.update(request, vehicule);
+        associer(request, vehicule);
+        return vehiculeMapper.toResponse(vehiculeRepository.save(vehicule));
     }
 
     @Override
@@ -55,9 +58,16 @@ public class VehiculeServiceImpl implements IVehiculeService {
         vehiculeRepository.delete(findExisting(id));
     }
 
-    private void validate(Vehicule e) {
-        if (e.getTarifJournalier() == null || e.getTarifJournalier().signum() < 0) {
-            throw new IllegalArgumentException("Le tarif journalier doit être positif ou nul");
+    private void associer(VehiculeRequest request, Vehicule vehicule) {
+        vehicule.setAgence(request.idAgence() == null ? null : agenceRepository.findById(request.idAgence())
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", request.idAgence())));
+        if (request.idsEquipements() != null) {
+            List<Equipement> equipements = new ArrayList<>();
+            for (Long idEquipement : new LinkedHashSet<>(request.idsEquipements())) {
+                equipements.add(equipementRepository.findById(idEquipement)
+                        .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement)));
+            }
+            vehicule.setEquipements(equipements);
         }
     }
 

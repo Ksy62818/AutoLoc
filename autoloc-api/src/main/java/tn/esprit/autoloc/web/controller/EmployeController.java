@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,8 +20,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.service.IEmployeService;
+import tn.esprit.autoloc.web.dto.EmployeRequest;
+import tn.esprit.autoloc.web.dto.EmployeResponse;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 
 @Tag(name = "Employés", description = "Gestion des employés des agences")
@@ -34,7 +36,7 @@ public class EmployeController {
     @Operation(summary = "Lister les employés")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<Employe> findAll() {
+    public List<EmployeResponse> findAll() {
         return employeService.findAll();
     }
 
@@ -43,15 +45,15 @@ public class EmployeController {
     @ApiResponse(responseCode = "404", description = "Employé introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public Employe findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public EmployeResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return employeService.findById(id);
     }
 
     @Operation(summary = "Créer un employé")
     @ApiResponse(responseCode = "201", description = "Employé créé")
-    @ApiResponse(responseCode = "400", description = "Nom, prénom ou rôle absent, ou identifiant fourni",
+    @ApiResponse(responseCode = "400", description = "Données invalides (détail par champ)",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+    @ApiResponse(responseCode = "404", description = "Élément lié introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
@@ -59,24 +61,20 @@ public class EmployeController {
                       "nom": "Trabelsi",
                       "prenom": "Amine",
                       "role": "AGENT",
-                      "agence": {
-                        "idAgence": 1
-                      }
+                      "idAgence": 1
                     }
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Employe create(@RequestBody Employe employe) {
-        return employeService.create(employe);
+    public EmployeResponse create(@Valid @RequestBody EmployeRequest request) {
+        return employeService.create(request);
     }
 
     @Operation(summary = "Modifier un employé")
     @ApiResponse(responseCode = "200", description = "Employé modifié")
-    @ApiResponse(responseCode = "400", description = "Nom, prénom ou rôle absent",
+    @ApiResponse(responseCode = "400", description = "Données invalides (détail par champ)",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    @ApiResponse(responseCode = "404", description = "Employé introuvable",
-            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+    @ApiResponse(responseCode = "404", description = "Employé introuvable, ou élément lié introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
@@ -84,14 +82,12 @@ public class EmployeController {
                       "nom": "Trabelsi",
                       "prenom": "Amine",
                       "role": "AGENT",
-                      "agence": {
-                        "idAgence": 1
-                      }
+                      "idAgence": 1
                     }
                     """)))
     @PutMapping("/{id}")
-    public Employe update(@Parameter(description = "Identifiant") @PathVariable Long id, @RequestBody Employe employe) {
-        return employeService.update(id, employe);
+    public EmployeResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody EmployeRequest request) {
+        return employeService.update(id, request);
     }
 
     @Operation(summary = "Supprimer un employé")

@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,8 +20,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientRequest;
+import tn.esprit.autoloc.web.dto.ClientResponse;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 
 @Tag(name = "Clients", description = "Gestion des clients")
@@ -34,7 +36,7 @@ public class ClientController {
     @Operation(summary = "Lister les clients")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<Client> findAll() {
+    public List<ClientResponse> findAll() {
         return clientService.findAll();
     }
 
@@ -43,15 +45,15 @@ public class ClientController {
     @ApiResponse(responseCode = "404", description = "Client introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public Client findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public ClientResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return clientService.findById(id);
     }
 
     @Operation(summary = "Créer un client")
     @ApiResponse(responseCode = "201", description = "Client créé")
-    @ApiResponse(responseCode = "400", description = "Nom ou e-mail vide, ou identifiant fourni",
+    @ApiResponse(responseCode = "400", description = "Données invalides (détail par champ)",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée par un autre élément",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
@@ -66,17 +68,17 @@ public class ClientController {
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Client create(@RequestBody Client client) {
-        return clientService.create(client);
+    public ClientResponse create(@Valid @RequestBody ClientRequest request) {
+        return clientService.create(request);
     }
 
     @Operation(summary = "Modifier un client")
     @ApiResponse(responseCode = "200", description = "Client modifié")
-    @ApiResponse(responseCode = "400", description = "Nom ou e-mail vide",
+    @ApiResponse(responseCode = "400", description = "Données invalides (détail par champ)",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @ApiResponse(responseCode = "404", description = "Client introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée par un autre élément",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
@@ -90,8 +92,8 @@ public class ClientController {
                     }
                     """)))
     @PutMapping("/{id}")
-    public Client update(@Parameter(description = "Identifiant") @PathVariable Long id, @RequestBody Client client) {
-        return clientService.update(id, client);
+    public ClientResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody ClientRequest request) {
+        return clientService.update(id, request);
     }
 
     @Operation(summary = "Supprimer un client")

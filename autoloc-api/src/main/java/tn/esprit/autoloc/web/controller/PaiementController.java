@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.service.IPaiementService;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
+import tn.esprit.autoloc.web.dto.PaiementResponse;
 
 @Tag(name = "Paiements", description = "Consultation des paiements (lecture seule : ils sont gérés par le contrat)")
 @RestController
@@ -27,7 +27,7 @@ public class PaiementController {
     @Operation(summary = "Lister les paiements")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<Paiement> findAll() {
+    public List<PaiementResponse> findAll() {
         return paiementService.findAll();
     }
 
@@ -36,7 +36,7 @@ public class PaiementController {
     @ApiResponse(responseCode = "404", description = "Paiement introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public Paiement findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public PaiementResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return paiementService.findById(id);
     }
 }

@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,8 +20,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementRequest;
+import tn.esprit.autoloc.web.dto.EquipementResponse;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 
 @Tag(name = "Équipements", description = "Gestion des équipements des véhicules")
@@ -34,7 +36,7 @@ public class EquipementController {
     @Operation(summary = "Lister les équipements")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<Equipement> findAll() {
+    public List<EquipementResponse> findAll() {
         return equipementService.findAll();
     }
 
@@ -43,15 +45,15 @@ public class EquipementController {
     @ApiResponse(responseCode = "404", description = "Équipement introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public Equipement findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public EquipementResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return equipementService.findById(id);
     }
 
     @Operation(summary = "Créer un équipement")
     @ApiResponse(responseCode = "201", description = "Équipement créé")
-    @ApiResponse(responseCode = "400", description = "Libellé vide, ou identifiant fourni",
+    @ApiResponse(responseCode = "400", description = "Données invalides (détail par champ)",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée par un autre élément",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
@@ -61,17 +63,17 @@ public class EquipementController {
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Equipement create(@RequestBody Equipement equipement) {
-        return equipementService.create(equipement);
+    public EquipementResponse create(@Valid @RequestBody EquipementRequest request) {
+        return equipementService.create(request);
     }
 
     @Operation(summary = "Modifier un équipement")
     @ApiResponse(responseCode = "200", description = "Équipement modifié")
-    @ApiResponse(responseCode = "400", description = "Libellé vide",
+    @ApiResponse(responseCode = "400", description = "Données invalides (détail par champ)",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @ApiResponse(responseCode = "404", description = "Équipement introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée par un autre élément",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
@@ -80,8 +82,8 @@ public class EquipementController {
                     }
                     """)))
     @PutMapping("/{id}")
-    public Equipement update(@Parameter(description = "Identifiant") @PathVariable Long id, @RequestBody Equipement equipement) {
-        return equipementService.update(id, equipement);
+    public EquipementResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody EquipementRequest request) {
+        return equipementService.update(id, request);
     }
 
     @Operation(summary = "Supprimer un équipement")

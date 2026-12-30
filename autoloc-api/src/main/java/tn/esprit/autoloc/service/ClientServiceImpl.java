@@ -6,7 +6,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.ClientMapper;
 import tn.esprit.autoloc.repository.IClientRepository;
+import tn.esprit.autoloc.web.dto.ClientRequest;
+import tn.esprit.autoloc.web.dto.ClientResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -14,50 +17,36 @@ import tn.esprit.autoloc.repository.IClientRepository;
 public class ClientServiceImpl implements IClientService {
 
     private final IClientRepository clientRepository;
+    private final ClientMapper clientMapper;
 
     @Override
-    public Client create(Client e) {
-        if (e.getIdClient() != null) {
-            throw new IllegalArgumentException("Un nouvel objet ne doit pas avoir d'identifiant");
-        }
-        validate(e);
-        return clientRepository.save(e);
+    public ClientResponse create(ClientRequest request) {
+        Client client = clientMapper.toEntity(request);
+        return clientMapper.toResponse(clientRepository.save(client));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Client findById(Long id) {
-        return findExisting(id);
+    public ClientResponse findById(Long id) {
+        return clientMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Client> findAll() {
-        return clientRepository.findAll();
+    public List<ClientResponse> findAll() {
+        return clientRepository.findAll().stream().map(clientMapper::toResponse).toList();
     }
 
     @Override
-    public Client update(Long id, Client e) {
-        Client existing = findExisting(id);
-        validate(e);
-        existing.setNom(e.getNom());
-        existing.setPrenom(e.getPrenom());
-        existing.setEmail(e.getEmail());
-        existing.setTelephone(e.getTelephone());
-        existing.setNumPermis(e.getNumPermis());
-        existing.setDateInscription(e.getDateInscription());
-        return clientRepository.save(existing);
+    public ClientResponse update(Long id, ClientRequest request) {
+        Client client = findExisting(id);
+        clientMapper.update(request, client);
+        return clientMapper.toResponse(clientRepository.save(client));
     }
 
     @Override
     public void deleteById(Long id) {
         clientRepository.delete(findExisting(id));
-    }
-
-    private void validate(Client e) {
-        if ((e.getNom() == null || e.getNom().isBlank()) || (e.getEmail() == null || e.getEmail().isBlank())) {
-            throw new IllegalArgumentException("Le nom et l'e-mail sont obligatoires");
-        }
     }
 
     private Client findExisting(Long id) {

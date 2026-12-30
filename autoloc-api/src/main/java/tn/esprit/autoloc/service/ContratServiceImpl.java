@@ -6,7 +6,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.ContratMapper;
 import tn.esprit.autoloc.repository.IContratRepository;
+import tn.esprit.autoloc.web.dto.ContratRequest;
+import tn.esprit.autoloc.web.dto.ContratResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -14,39 +17,31 @@ import tn.esprit.autoloc.repository.IContratRepository;
 public class ContratServiceImpl implements IContratService {
 
     private final IContratRepository contratRepository;
+    private final ContratMapper contratMapper;
 
     @Override
-    public Contrat create(Contrat e) {
-        if (e.getIdContrat() != null) {
-            throw new IllegalArgumentException("Un nouvel objet ne doit pas avoir d'identifiant");
-        }
-        validate(e);
-        if (e.getPaiements() != null) {
-            e.getPaiements().forEach(paiement -> paiement.setContrat(e));
-        }
-        return contratRepository.save(e);
+    public ContratResponse create(ContratRequest request) {
+        Contrat contrat = contratMapper.toEntity(request);
+        return contratMapper.toResponse(contratRepository.save(contrat));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Contrat findById(Long id) {
-        return findExisting(id);
+    public ContratResponse findById(Long id) {
+        return contratMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Contrat> findAll() {
-        return contratRepository.findAll();
+    public List<ContratResponse> findAll() {
+        return contratRepository.findAll().stream().map(contratMapper::toResponse).toList();
     }
 
     @Override
-    public Contrat update(Long id, Contrat e) {
-        Contrat existing = findExisting(id);
-        validate(e);
-        existing.setDateSignature(e.getDateSignature());
-        existing.setMontantTotal(e.getMontantTotal());
-        existing.setValide(e.isValide());
-        return contratRepository.save(existing);
+    public ContratResponse update(Long id, ContratRequest request) {
+        Contrat contrat = findExisting(id);
+        contratMapper.update(request, contrat);
+        return contratMapper.toResponse(contratRepository.save(contrat));
     }
 
     @Override
@@ -57,12 +52,6 @@ public class ContratServiceImpl implements IContratService {
             existing.getReservation().setContrat(null);
         }
         contratRepository.delete(existing);
-    }
-
-    private void validate(Contrat e) {
-        if (e.getMontantTotal() == null || e.getMontantTotal().signum() < 0) {
-            throw new IllegalArgumentException("Le montant total doit être positif ou nul");
-        }
     }
 
     private Contrat findExisting(Long id) {
