@@ -3,6 +3,7 @@ package tn.esprit.autoloc.service;
 import java.util.List;
 import tn.esprit.autoloc.web.dto.ClientRequestDTO;
 import tn.esprit.autoloc.web.dto.ClientResponseDTO;
+import tn.esprit.autoloc.web.dto.TopClientDTO;
 
 public interface IClientService {
 
@@ -15,4 +16,6 @@ public interface IClientService {
     ClientResponseDTO update(Long id, ClientRequestDTO request);
 
     void deleteById(Long id);
+
+    List<TopClientDTO> findTopClients();
 }

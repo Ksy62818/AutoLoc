@@ -124,4 +124,22 @@ public class ContratController {
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         contratService.deleteById(id);
     }
+
+    @Operation(summary = "Lister les contrats d'un client")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
+    @ApiResponse(responseCode = "400", description = "Paramètre absent",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @GetMapping("/par-client")
+    public List<ContratDTO> findByClient(@RequestParam String nom, @RequestParam String prenom) {
+        return contratService.findByClient(nom, prenom);
+    }
+
+    @Operation(summary = "Lister les contrats arrivant à échéance sous N heures")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
+    @ApiResponse(responseCode = "400", description = "Nombre d'heures absent ou négatif",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @GetMapping("/a-echeance")
+    public List<ContratDTO> findArrivantAEcheance(@RequestParam int heures) {
+        return contratService.findArrivantAEcheance(heures);
+    }
 }

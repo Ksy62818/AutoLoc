@@ -8,8 +8,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -131,5 +133,16 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         reservationService.deleteById(id);
+    }
+
+    @Operation(summary = "Lister les réservations d'un client pour un véhicule, par date de fin décroissante")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
+    @ApiResponse(responseCode = "400", description = "Paramètre absent ou période incorrecte",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @GetMapping("/recherche")
+    public List<ReservationResponseDTO> findByClientEtVehicule(@RequestParam Long idClient, @RequestParam Long idVehicule,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate du,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate au) {
+        return reservationService.findByClientEtVehicule(idClient, idVehicule, du, au);
     }
 }

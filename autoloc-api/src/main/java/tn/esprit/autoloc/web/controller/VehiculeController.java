@@ -8,8 +8,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
@@ -134,5 +137,16 @@ public class VehiculeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         vehiculeService.deleteById(id);
+    }
+
+    @Operation(summary = "Lister les véhicules disponibles par ville, catégorie et période")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
+    @ApiResponse(responseCode = "400", description = "Paramètre absent ou période incorrecte",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @GetMapping("/disponibles")
+    public List<VehiculeDTO> findDisponibles(@RequestParam String ville, @RequestParam CategorieVehicule categorie,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return vehiculeService.findDisponibles(ville, categorie, dateDebut, dateFin);
     }
 }

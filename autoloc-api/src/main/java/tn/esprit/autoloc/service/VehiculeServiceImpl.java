@@ -1,11 +1,13 @@
 package tn.esprit.autoloc.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.domain.Vehicule;
@@ -89,6 +91,17 @@ public class VehiculeServiceImpl implements IVehiculeService {
         maintenance.setVehicule(vehicule);
         maintenanceRepository.save(maintenance);
         return vehiculeMapper.toResponse(vehicule);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findDisponibles(String ville, CategorieVehicule categorie,
+            LocalDate dateDebut, LocalDate dateFin) {
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin ne doit pas précéder la date de début");
+        }
+        return vehiculeRepository.findDisponibles(ville, categorie, dateDebut, dateFin).stream()
+                .map(vehiculeMapper::toResponse).toList();
     }
 
     private void associer(VehiculeRequestDTO request, Vehicule vehicule) {

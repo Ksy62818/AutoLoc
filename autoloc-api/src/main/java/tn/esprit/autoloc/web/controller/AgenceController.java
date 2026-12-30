@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,11 +19,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceRequestDTO;
 import tn.esprit.autoloc.web.dto.AgenceResponseDTO;
+import tn.esprit.autoloc.web.dto.ChiffreAffairesAgenceDTO;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 
 @Tag(name = "Agences", description = "Gestion des agences de location")
@@ -98,5 +101,21 @@ public class AgenceController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         agenceService.deleteById(id);
+    }
+
+    @Operation(summary = "Lister les agences ayant un contrat supérieur à un montant")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
+    @ApiResponse(responseCode = "400", description = "Montant absent ou incorrect",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @GetMapping("/par-montant-contrat")
+    public List<AgenceResponseDTO> findAyantContratSuperieurA(@RequestParam BigDecimal montant) {
+        return agenceService.findAyantContratSuperieurA(montant);
+    }
+
+    @Operation(summary = "Calculer le chiffre d'affaires par agence")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
+    @GetMapping("/chiffre-affaires")
+    public List<ChiffreAffairesAgenceDTO> calculerChiffreAffaires() {
+        return agenceService.calculerChiffreAffaires();
     }
 }

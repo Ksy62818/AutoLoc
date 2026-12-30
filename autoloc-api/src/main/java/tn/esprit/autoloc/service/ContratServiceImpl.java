@@ -1,6 +1,8 @@
 package tn.esprit.autoloc.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -72,6 +74,25 @@ public class ContratServiceImpl implements IContratService {
         contrat.setReservation(reservation);
         reservationRepository.save(reservation);
         return contratMapper.toResponse(contrat);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findByClient(String nom, String prenom) {
+        return contratRepository.findByReservationClientNomAndReservationClientPrenom(nom, prenom).stream()
+                .map(contratMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findArrivantAEcheance(int heures) {
+        if (heures < 0) {
+            throw new IllegalArgumentException("Le nombre d'heures doit être positif ou nul");
+        }
+        LocalDateTime maintenant = LocalDateTime.now(ZoneId.systemDefault());
+        return contratRepository.findContratsArrivantAEcheance(
+                        maintenant.toLocalDate(), maintenant.plusHours(heures).toLocalDate()).stream()
+                .map(contratMapper::toResponse).toList();
     }
 
     private <T> T unSeul(List<T> resultats, String critere) {

@@ -24,6 +24,7 @@ import tn.esprit.autoloc.service.IClientService;
 import tn.esprit.autoloc.web.dto.ClientRequestDTO;
 import tn.esprit.autoloc.web.dto.ClientResponseDTO;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
+import tn.esprit.autoloc.web.dto.TopClientDTO;
 
 @Tag(name = "Clients", description = "Gestion des clients")
 @RestController
@@ -106,5 +107,12 @@ public class ClientController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         clientService.deleteById(id);
+    }
+
+    @Operation(summary = "Lister les 5 clients ayant le plus de réservations")
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
+    @GetMapping("/top-reservations")
+    public List<TopClientDTO> findTopClients() {
+        return clientService.findTopClients();
     }
 }

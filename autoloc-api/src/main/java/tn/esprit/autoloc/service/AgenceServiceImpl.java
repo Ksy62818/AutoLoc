@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.web.dto.AgenceRequestDTO;
 import tn.esprit.autoloc.web.dto.AgenceResponseDTO;
+import tn.esprit.autoloc.web.dto.ChiffreAffairesAgenceDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -47,6 +49,19 @@ public class AgenceServiceImpl implements IAgenceService {
     @Override
     public void deleteById(Long id) {
         agenceRepository.delete(findExisting(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceResponseDTO> findAyantContratSuperieurA(BigDecimal montant) {
+        return agenceRepository.findDistinctByVehiculesReservationsContratMontantTotalGreaterThan(montant).stream()
+                .map(agenceMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ChiffreAffairesAgenceDTO> calculerChiffreAffaires() {
+        return agenceRepository.calculerChiffreAffairesParAgence();
     }
 
     private Agence findExisting(Long id) {
