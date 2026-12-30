@@ -14,4 +14,4 @@ Les 9 tables (vehicule, agence, client, employe, equipement, reservation, contra
 - Swagger UI : http://localhost:8090/api/swagger-ui.html
 - Description OpenAPI : http://localhost:8090/api/v3/api-docs
 - Postman : importer les deux fichiers du dossier `postman/`, puis choisir l'environnement « AutoLoc - local ».
-- Notes : `docs/api-notes.md`, `docs/dto-notes.md` (Atelier 6), `docs/affectation-notes.md` (Atelier 7), `docs/scheduler-notes.md` (Atelier 8), `docs/requetes-notes.md` (Atelier 9)
+- Notes : `docs/api-notes.md`, `docs/dto-notes.md` (Atelier 6), `docs/affectation-notes.md` (Atelier 7), `docs/scheduler-notes.md` (Atelier 8), `docs/requetes-notes.md` (Atelier 9), `docs/aop-notes.md` (Atelier 10)
