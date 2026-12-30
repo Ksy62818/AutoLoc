@@ -65,7 +65,13 @@
 - **Swagger UI** documente et explore l'API : la page est générée à partir du code. Exemple : le groupe « Paiements » n'affiche que des GET, car le contrôleur est en lecture seule.
 
 ## D. Anomalies SonarQube for IDE
-À compléter après analyse du package web.controller dans IntelliJ (au moins deux).
+Analyse du package web.controller :
+
+| Règle | Où | Explication | Correction |
+|---|---|---|---|
+| java:S1710 | 42 méthodes des neuf contrôleurs | @ApiResponse est répétable : l'enveloppe @ApiResponses est inutile | Enveloppe supprimée, les @ApiResponse sont posées directement sur la méthode |
+| java:S8688 | GlobalExceptionHandler, LocalDateTime.now() | Le fuseau horaire utilisé est implicite | LocalDateTime.now(ZoneId.systemDefault()) |
+| java:S4684 | create et update de huit contrôleurs (16 signalements) | Une entité JPA reçue en @RequestBody laisse le client remplir des champs non prévus | Non corrigée ici : l'énoncé demande d'exposer les entités, les DTO arrivent au Chapitre 10 |
 
 ## E. Questions
 1. Le DispatcherServlet reçoit toutes les requêtes. Il retrouve la méthode grâce au HandlerMapping, qui associe verbe et URL aux méthodes annotées (@GetMapping, @PostMapping...).

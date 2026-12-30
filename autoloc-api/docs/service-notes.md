@@ -27,7 +27,15 @@
 3. Cycle : chaque constructeur exige l'autre bean déjà créé. Extraire la logique commune dans un troisième service.
 
 ## D. Anomalies SonarQube for IDE
-À compléter après analyse dans IntelliJ (au moins trois).
+Les trois anomalies ont été provoquées dans ContratServiceImpl pendant les expériences des étapes 2 et 4. Le code restauré du package service et du package exception n'en signale aucune.
+
+| Règle | Où | Explication | Correction |
+|---|---|---|---|
+| java:S6813 | Champ contratRepository annoté @Autowired (étape 2) | L'injection par attribut cache la dépendance et empêche le champ final | Retour à l'injection par constructeur (@RequiredArgsConstructor, champ final) |
+| java:S112 | findById avec throw new RuntimeException(...) (étape 4) | Une exception générique ne permet pas de distinguer une absence d'une autre erreur | Retour à ResourceNotFoundException |
+| java:S1128 | Import de ResourceNotFoundException (étape 4) | L'import ne sert plus une fois l'exception remplacée | L'import est de nouveau utilisé après restauration du code |
+
+Remarque : S112 est signalée sur une instruction throw, mais pas sur orElseThrow(() -> new RuntimeException(...)).
 
 ## E. Questions
 1. Il n'y a pas de new dans notre code : le conteneur Spring instancie le service au démarrage.

@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.web.controller;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -32,6 +33,6 @@ public class GlobalExceptionHandler {
     }
 
     private ErreurReponse erreur(HttpStatus statut, String message) {
-        return new ErreurReponse(statut.value(), message, LocalDateTime.now());
+        return new ErreurReponse(statut.value(), message, LocalDateTime.now(ZoneId.systemDefault()));
     }
 }

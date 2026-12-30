@@ -6,7 +6,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -33,33 +32,27 @@ public class VehiculeController {
     private final IVehiculeService vehiculeService;
 
     @Operation(summary = "Lister les véhicules")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
-    })
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
     public List<Vehicule> findAll() {
         return vehiculeService.findAll();
     }
 
     @Operation(summary = "Consulter un véhicule")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Véhicule trouvé"),
-        @ApiResponse(responseCode = "404", description = "Véhicule introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "200", description = "Véhicule trouvé")
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
     public Vehicule findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return vehiculeService.findById(id);
     }
 
     @Operation(summary = "Créer un véhicule")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Véhicule créé"),
-        @ApiResponse(responseCode = "400", description = "Tarif journalier absent ou négatif, ou identifiant fourni",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "201", description = "Véhicule créé")
+    @ApiResponse(responseCode = "400", description = "Tarif journalier absent ou négatif, ou identifiant fourni",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
                     {
@@ -81,15 +74,13 @@ public class VehiculeController {
     }
 
     @Operation(summary = "Modifier un véhicule")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Véhicule modifié"),
-        @ApiResponse(responseCode = "400", description = "Tarif journalier absent ou négatif",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "404", description = "Véhicule introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "200", description = "Véhicule modifié")
+    @ApiResponse(responseCode = "400", description = "Tarif journalier absent ou négatif",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
                     {
@@ -110,13 +101,11 @@ public class VehiculeController {
     }
 
     @Operation(summary = "Supprimer un véhicule")
-    @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Véhicule supprimé"),
-        @ApiResponse(responseCode = "404", description = "Véhicule introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "409", description = "Véhicule encore lié à des réservations ou des maintenances",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "204", description = "Véhicule supprimé")
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Véhicule encore lié à des réservations ou des maintenances",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {

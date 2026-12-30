@@ -6,7 +6,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -33,33 +32,27 @@ public class ReservationController {
     private final IReservationService reservationService;
 
     @Operation(summary = "Lister les réservations")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
-    })
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
     public List<Reservation> findAll() {
         return reservationService.findAll();
     }
 
     @Operation(summary = "Consulter une réservation")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Réservation trouvée"),
-        @ApiResponse(responseCode = "404", description = "Réservation introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "200", description = "Réservation trouvée")
+    @ApiResponse(responseCode = "404", description = "Réservation introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
     public Reservation findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return reservationService.findById(id);
     }
 
     @Operation(summary = "Créer une réservation")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Réservation créée"),
-        @ApiResponse(responseCode = "400", description = "Dates absentes ou date de fin antérieure à la date de début, ou identifiant fourni",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "201", description = "Réservation créée")
+    @ApiResponse(responseCode = "400", description = "Dates absentes ou date de fin antérieure à la date de début, ou identifiant fourni",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
                     {
@@ -81,15 +74,13 @@ public class ReservationController {
     }
 
     @Operation(summary = "Modifier une réservation")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Réservation modifiée"),
-        @ApiResponse(responseCode = "400", description = "Dates absentes ou date de fin antérieure à la date de début",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "404", description = "Réservation introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "200", description = "Réservation modifiée")
+    @ApiResponse(responseCode = "400", description = "Dates absentes ou date de fin antérieure à la date de début",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "404", description = "Réservation introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
                     {
@@ -110,11 +101,9 @@ public class ReservationController {
     }
 
     @Operation(summary = "Supprimer une réservation")
-    @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Réservation supprimée"),
-        @ApiResponse(responseCode = "404", description = "Réservation introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "204", description = "Réservation supprimée")
+    @ApiResponse(responseCode = "404", description = "Réservation introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {

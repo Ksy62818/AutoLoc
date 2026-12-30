@@ -6,7 +6,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -33,33 +32,27 @@ public class ContratController {
     private final IContratService contratService;
 
     @Operation(summary = "Lister les contrats")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
-    })
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
     public List<Contrat> findAll() {
         return contratService.findAll();
     }
 
     @Operation(summary = "Consulter un contrat")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Contrat trouvé"),
-        @ApiResponse(responseCode = "404", description = "Contrat introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "200", description = "Contrat trouvé")
+    @ApiResponse(responseCode = "404", description = "Contrat introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
     public Contrat findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return contratService.findById(id);
     }
 
     @Operation(summary = "Créer un contrat")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Contrat créé"),
-        @ApiResponse(responseCode = "400", description = "Montant total absent ou négatif, ou identifiant fourni",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "201", description = "Contrat créé")
+    @ApiResponse(responseCode = "400", description = "Montant total absent ou négatif, ou identifiant fourni",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
                     {
@@ -87,15 +80,13 @@ public class ContratController {
     }
 
     @Operation(summary = "Modifier un contrat")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Contrat modifié"),
-        @ApiResponse(responseCode = "400", description = "Montant total absent ou négatif",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "404", description = "Contrat introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "200", description = "Contrat modifié")
+    @ApiResponse(responseCode = "400", description = "Montant total absent ou négatif",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "404", description = "Contrat introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
                     {
@@ -110,11 +101,9 @@ public class ContratController {
     }
 
     @Operation(summary = "Supprimer un contrat")
-    @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Contrat supprimé, ainsi que ses paiements"),
-        @ApiResponse(responseCode = "404", description = "Contrat introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "204", description = "Contrat supprimé, ainsi que ses paiements")
+    @ApiResponse(responseCode = "404", description = "Contrat introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {

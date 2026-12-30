@@ -6,7 +6,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -33,33 +32,27 @@ public class ClientController {
     private final IClientService clientService;
 
     @Operation(summary = "Lister les clients")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
-    })
+    @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
     public List<Client> findAll() {
         return clientService.findAll();
     }
 
     @Operation(summary = "Consulter un client")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Client trouvé"),
-        @ApiResponse(responseCode = "404", description = "Client introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "200", description = "Client trouvé")
+    @ApiResponse(responseCode = "404", description = "Client introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
     public Client findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return clientService.findById(id);
     }
 
     @Operation(summary = "Créer un client")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Client créé"),
-        @ApiResponse(responseCode = "400", description = "Nom ou e-mail vide, ou identifiant fourni",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "201", description = "Client créé")
+    @ApiResponse(responseCode = "400", description = "Nom ou e-mail vide, ou identifiant fourni",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
                     {
@@ -78,15 +71,13 @@ public class ClientController {
     }
 
     @Operation(summary = "Modifier un client")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Client modifié"),
-        @ApiResponse(responseCode = "400", description = "Nom ou e-mail vide",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "404", description = "Client introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "200", description = "Client modifié")
+    @ApiResponse(responseCode = "400", description = "Nom ou e-mail vide",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "404", description = "Client introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée, donnée obligatoire absente ou élément lié inexistant",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true,
             content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
                     {
@@ -104,13 +95,11 @@ public class ClientController {
     }
 
     @Operation(summary = "Supprimer un client")
-    @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Client supprimé"),
-        @ApiResponse(responseCode = "404", description = "Client introuvable",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class))),
-        @ApiResponse(responseCode = "409", description = "Client encore lié à des réservations",
-                content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
-    })
+    @ApiResponse(responseCode = "204", description = "Client supprimé")
+    @ApiResponse(responseCode = "404", description = "Client introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Client encore lié à des réservations",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
