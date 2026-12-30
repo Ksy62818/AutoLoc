@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import tn.esprit.autoloc.domain.RoleEmploye;
 
-public record EmployeRequest(
+public record EmployeRequestDTO(
 
         @NotBlank(message = "Le nom est obligatoire")
         @Size(max = 50, message = "Le nom ne doit pas dépasser 50 caractères")

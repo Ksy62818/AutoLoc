@@ -5,7 +5,7 @@ import java.util.List;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 
-public record VehiculeResponse(
+public record VehiculeDTO(
         Long idVehicule,
         String immatriculation,
         String marque,
@@ -15,6 +15,6 @@ public record VehiculeResponse(
         StatutVehicule statut,
         Long idAgence,
         String nomAgence,
-        List<EquipementResponse> equipements
+        List<EquipementResponseDTO> equipements
 ) {
 }

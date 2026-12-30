@@ -1,14 +1,14 @@
 # Atelier 6 - DTO, validation et gestion des erreurs
 
 ## A. DTO et mappers
-- `web.dto` : un `...Request` (données reçues) et un `...Response` (données renvoyées) par entité, sous forme de records.
+- `web.dto` : un `...RequestDTO` (données reçues) et un `...ResponseDTO` (données renvoyées) par entité, sous forme de records. Exceptions, d'après les signatures de l'Atelier 7 : `VehiculeDTO` et `ContratDTO`.
 - `mapper` : un mapper par entité (`toEntity`, `update`, `toResponse`).
 - Les services reçoivent et renvoient des DTO. Les entités JPA ne sortent plus de la couche service.
 - Les liens sont envoyés par identifiant (`"idAgence": 1`) et renvoyés à plat (`idAgence`, `nomAgence`), sans objet imbriqué complet.
 - Les annotations Jackson des entités (@JsonIgnore, @JsonManagedReference, @JsonBackReference) ont été retirées : elles ne servent plus.
 
 ## B. Validation
-Dépendance : `spring-boot-starter-validation`. Les contraintes sont posées sur les `...Request` et déclenchées par `@Valid` dans les contrôleurs.
+Dépendance : `spring-boot-starter-validation`. Les contraintes sont posées sur les `...RequestDTO` et déclenchées par `@Valid` dans les contrôleurs.
 
 | Contrainte | Exemple |
 |---|---|

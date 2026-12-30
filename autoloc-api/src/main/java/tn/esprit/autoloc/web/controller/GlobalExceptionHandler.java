@@ -18,6 +18,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import tn.esprit.autoloc.exception.AffectationImpossibleException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 
@@ -64,6 +65,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErreurReponse> introuvable(ResourceNotFoundException e) {
         return reponse(HttpStatus.NOT_FOUND, e.getMessage(), Map.of());
+    }
+
+    /** Critère ambigu ou élément déjà associé. */
+    @ExceptionHandler(AffectationImpossibleException.class)
+    public ResponseEntity<ErreurReponse> affectationImpossible(AffectationImpossibleException e) {
+        return reponse(HttpStatus.CONFLICT, e.getMessage(), Map.of());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

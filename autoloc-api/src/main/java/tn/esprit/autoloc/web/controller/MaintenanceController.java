@@ -22,8 +22,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IMaintenanceService;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
-import tn.esprit.autoloc.web.dto.MaintenanceRequest;
-import tn.esprit.autoloc.web.dto.MaintenanceResponse;
+import tn.esprit.autoloc.web.dto.MaintenanceRequestDTO;
+import tn.esprit.autoloc.web.dto.MaintenanceResponseDTO;
 
 @Tag(name = "Maintenances", description = "Suivi des maintenances des véhicules")
 @RestController
@@ -36,7 +36,7 @@ public class MaintenanceController {
     @Operation(summary = "Lister les maintenances")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<MaintenanceResponse> findAll() {
+    public List<MaintenanceResponseDTO> findAll() {
         return maintenanceService.findAll();
     }
 
@@ -45,7 +45,7 @@ public class MaintenanceController {
     @ApiResponse(responseCode = "404", description = "Maintenance introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public MaintenanceResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public MaintenanceResponseDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return maintenanceService.findById(id);
     }
 
@@ -66,7 +66,7 @@ public class MaintenanceController {
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public MaintenanceResponse create(@Valid @RequestBody MaintenanceRequest request) {
+    public MaintenanceResponseDTO create(@Valid @RequestBody MaintenanceRequestDTO request) {
         return maintenanceService.create(request);
     }
 
@@ -86,7 +86,7 @@ public class MaintenanceController {
                     }
                     """)))
     @PutMapping("/{id}")
-    public MaintenanceResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody MaintenanceRequest request) {
+    public MaintenanceResponseDTO update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody MaintenanceRequestDTO request) {
         return maintenanceService.update(id, request);
     }
 

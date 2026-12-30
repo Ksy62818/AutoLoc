@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IAgenceService;
-import tn.esprit.autoloc.web.dto.AgenceRequest;
-import tn.esprit.autoloc.web.dto.AgenceResponse;
+import tn.esprit.autoloc.web.dto.AgenceRequestDTO;
+import tn.esprit.autoloc.web.dto.AgenceResponseDTO;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 
 @Tag(name = "Agences", description = "Gestion des agences de location")
@@ -36,7 +36,7 @@ public class AgenceController {
     @Operation(summary = "Lister les agences")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<AgenceResponse> findAll() {
+    public List<AgenceResponseDTO> findAll() {
         return agenceService.findAll();
     }
 
@@ -45,7 +45,7 @@ public class AgenceController {
     @ApiResponse(responseCode = "404", description = "Agence introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public AgenceResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public AgenceResponseDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return agenceService.findById(id);
     }
 
@@ -64,7 +64,7 @@ public class AgenceController {
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AgenceResponse create(@Valid @RequestBody AgenceRequest request) {
+    public AgenceResponseDTO create(@Valid @RequestBody AgenceRequestDTO request) {
         return agenceService.create(request);
     }
 
@@ -84,7 +84,7 @@ public class AgenceController {
                     }
                     """)))
     @PutMapping("/{id}")
-    public AgenceResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody AgenceRequest request) {
+    public AgenceResponseDTO update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody AgenceRequestDTO request) {
         return agenceService.update(id, request);
     }
 

@@ -2,7 +2,7 @@ package tn.esprit.autoloc.web.dto;
 
 import java.time.LocalDate;
 
-public record ClientResponse(
+public record ClientResponseDTO(
         Long idClient,
         String nom,
         String prenom,

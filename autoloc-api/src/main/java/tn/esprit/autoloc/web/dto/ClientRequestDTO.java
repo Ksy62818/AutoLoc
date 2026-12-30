@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
-public record ClientRequest(
+public record ClientRequestDTO(
 
         @NotBlank(message = "Le nom est obligatoire")
         @Size(max = 50, message = "Le nom ne doit pas dépasser 50 caractères")

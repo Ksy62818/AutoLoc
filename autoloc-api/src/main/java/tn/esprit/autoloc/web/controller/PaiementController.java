@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IPaiementService;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
-import tn.esprit.autoloc.web.dto.PaiementResponse;
+import tn.esprit.autoloc.web.dto.PaiementResponseDTO;
 
 @Tag(name = "Paiements", description = "Consultation des paiements (lecture seule : ils sont gérés par le contrat)")
 @RestController
@@ -27,7 +27,7 @@ public class PaiementController {
     @Operation(summary = "Lister les paiements")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<PaiementResponse> findAll() {
+    public List<PaiementResponseDTO> findAll() {
         return paiementService.findAll();
     }
 
@@ -36,7 +36,7 @@ public class PaiementController {
     @ApiResponse(responseCode = "404", description = "Paiement introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public PaiementResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public PaiementResponseDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return paiementService.findById(id);
     }
 }

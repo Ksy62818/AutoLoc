@@ -8,7 +8,7 @@ import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.PaiementMapper;
 import tn.esprit.autoloc.repository.IPaiementRepository;
-import tn.esprit.autoloc.web.dto.PaiementResponse;
+import tn.esprit.autoloc.web.dto.PaiementResponseDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -20,13 +20,13 @@ public class PaiementServiceImpl implements IPaiementService {
 
     @Override
     @Transactional(readOnly = true)
-    public PaiementResponse findById(Long id) {
+    public PaiementResponseDTO findById(Long id) {
         return paiementMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<PaiementResponse> findAll() {
+    public List<PaiementResponseDTO> findAll() {
         return paiementRepository.findAll().stream().map(paiementMapper::toResponse).toList();
     }
 

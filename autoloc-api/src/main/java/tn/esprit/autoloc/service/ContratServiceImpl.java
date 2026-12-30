@@ -1,15 +1,19 @@
 package tn.esprit.autoloc.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.exception.AffectationImpossibleException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.ContratMapper;
 import tn.esprit.autoloc.repository.IContratRepository;
-import tn.esprit.autoloc.web.dto.ContratRequest;
-import tn.esprit.autoloc.web.dto.ContratResponse;
+import tn.esprit.autoloc.repository.IReservationRepository;
+import tn.esprit.autoloc.web.dto.ContratDTO;
+import tn.esprit.autoloc.web.dto.ContratRequestDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -17,28 +21,29 @@ import tn.esprit.autoloc.web.dto.ContratResponse;
 public class ContratServiceImpl implements IContratService {
 
     private final IContratRepository contratRepository;
+    private final IReservationRepository reservationRepository;
     private final ContratMapper contratMapper;
 
     @Override
-    public ContratResponse create(ContratRequest request) {
+    public ContratDTO create(ContratRequestDTO request) {
         Contrat contrat = contratMapper.toEntity(request);
         return contratMapper.toResponse(contratRepository.save(contrat));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ContratResponse findById(Long id) {
+    public ContratDTO findById(Long id) {
         return contratMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ContratResponse> findAll() {
+    public List<ContratDTO> findAll() {
         return contratRepository.findAll().stream().map(contratMapper::toResponse).toList();
     }
 
     @Override
-    public ContratResponse update(Long id, ContratRequest request) {
+    public ContratDTO update(Long id, ContratRequestDTO request) {
         Contrat contrat = findExisting(id);
         contratMapper.update(request, contrat);
         return contratMapper.toResponse(contratRepository.save(contrat));
@@ -52,6 +57,31 @@ public class ContratServiceImpl implements IContratService {
             existing.getReservation().setContrat(null);
         }
         contratRepository.delete(existing);
+    }
+
+    @Override
+    public ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin) {
+        Contrat contrat = unSeul(contratRepository.findByDateSignature(dateSignature),
+                "contrat signé le " + dateSignature);
+        Reservation reservation = unSeul(reservationRepository.findByDateDebutAndDateFin(dateDebut, dateFin),
+                "réservation du " + dateDebut + " au " + dateFin);
+        if (contrat.getReservation() != null || reservation.getContrat() != null) {
+            throw new AffectationImpossibleException("Le contrat ou la réservation est déjà associé");
+        }
+        reservation.setContrat(contrat);
+        contrat.setReservation(reservation);
+        reservationRepository.save(reservation);
+        return contratMapper.toResponse(contrat);
+    }
+
+    private <T> T unSeul(List<T> resultats, String critere) {
+        if (resultats.isEmpty()) {
+            throw new ResourceNotFoundException("Aucun résultat : " + critere);
+        }
+        if (resultats.size() > 1) {
+            throw new AffectationImpossibleException("Plusieurs résultats : " + critere);
+        }
+        return resultats.get(0);
     }
 
     private Contrat findExisting(Long id) {

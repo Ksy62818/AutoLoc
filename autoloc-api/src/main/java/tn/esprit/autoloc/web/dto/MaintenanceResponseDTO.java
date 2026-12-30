@@ -2,7 +2,7 @@ package tn.esprit.autoloc.web.dto;
 
 import java.time.LocalDate;
 
-public record MaintenanceResponse(
+public record MaintenanceResponseDTO(
         Long idMaintenance,
         LocalDate dateDebut,
         LocalDate dateFin,

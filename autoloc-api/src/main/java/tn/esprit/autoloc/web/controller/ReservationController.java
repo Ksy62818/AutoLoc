@@ -18,12 +18,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IReservationService;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
-import tn.esprit.autoloc.web.dto.ReservationRequest;
-import tn.esprit.autoloc.web.dto.ReservationResponse;
+import tn.esprit.autoloc.web.dto.ReservationRequestDTO;
+import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
+import tn.esprit.autoloc.web.dto.ReservationWithContratRequestDTO;
 
 @Tag(name = "Réservations", description = "Gestion des réservations")
 @RestController
@@ -36,7 +38,7 @@ public class ReservationController {
     @Operation(summary = "Lister les réservations")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<ReservationResponse> findAll() {
+    public List<ReservationResponseDTO> findAll() {
         return reservationService.findAll();
     }
 
@@ -45,7 +47,7 @@ public class ReservationController {
     @ApiResponse(responseCode = "404", description = "Réservation introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public ReservationResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public ReservationResponseDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return reservationService.findById(id);
     }
 
@@ -69,7 +71,7 @@ public class ReservationController {
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ReservationResponse create(@Valid @RequestBody ReservationRequest request) {
+    public ReservationResponseDTO create(@Valid @RequestBody ReservationRequestDTO request) {
         return reservationService.create(request);
     }
 
@@ -92,8 +94,33 @@ public class ReservationController {
                     }
                     """)))
     @PutMapping("/{id}")
-    public ReservationResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody ReservationRequest request) {
+    public ReservationResponseDTO update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody ReservationRequestDTO request) {
         return reservationService.update(id, request);
+    }
+
+    @Operation(summary = "Affecter une réservation à un client")
+    @ApiResponse(responseCode = "200", description = "Client affecté")
+    @ApiResponse(responseCode = "404", description = "Réservation ou client introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Plusieurs clients portent ce nom",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @PutMapping("/{idReservation}/client")
+    public ReservationResponseDTO affecterReservationAClient(@PathVariable Long idReservation,
+            @RequestParam String nom, @RequestParam String prenom) {
+        return reservationService.affecterReservationAClient(idReservation, nom, prenom);
+    }
+
+    @Operation(summary = "Créer une réservation et son contrat")
+    @ApiResponse(responseCode = "201", description = "Réservation et contrat créés")
+    @ApiResponse(responseCode = "400", description = "Données invalides (détail par champ)",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "404", description = "Client ou véhicule introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @PostMapping("/avec-contrat")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReservationResponseDTO creerReservationEtContratAssocie(
+            @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
+        return reservationService.creerReservationEtContratAssocie(requestDTO);
     }
 
     @Operation(summary = "Supprimer une réservation")

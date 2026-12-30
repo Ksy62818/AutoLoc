@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IEquipementService;
-import tn.esprit.autoloc.web.dto.EquipementRequest;
-import tn.esprit.autoloc.web.dto.EquipementResponse;
+import tn.esprit.autoloc.web.dto.EquipementRequestDTO;
+import tn.esprit.autoloc.web.dto.EquipementResponseDTO;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 
 @Tag(name = "Équipements", description = "Gestion des équipements des véhicules")
@@ -36,7 +36,7 @@ public class EquipementController {
     @Operation(summary = "Lister les équipements")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<EquipementResponse> findAll() {
+    public List<EquipementResponseDTO> findAll() {
         return equipementService.findAll();
     }
 
@@ -45,7 +45,7 @@ public class EquipementController {
     @ApiResponse(responseCode = "404", description = "Équipement introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public EquipementResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public EquipementResponseDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return equipementService.findById(id);
     }
 
@@ -63,7 +63,7 @@ public class EquipementController {
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public EquipementResponse create(@Valid @RequestBody EquipementRequest request) {
+    public EquipementResponseDTO create(@Valid @RequestBody EquipementRequestDTO request) {
         return equipementService.create(request);
     }
 
@@ -82,7 +82,7 @@ public class EquipementController {
                     }
                     """)))
     @PutMapping("/{id}")
-    public EquipementResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody EquipementRequest request) {
+    public EquipementResponseDTO update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody EquipementRequestDTO request) {
         return equipementService.update(id, request);
     }
 

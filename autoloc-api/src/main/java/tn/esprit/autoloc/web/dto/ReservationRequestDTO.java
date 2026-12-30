@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import tn.esprit.autoloc.domain.StatutReservation;
 
-public record ReservationRequest(
+public record ReservationRequestDTO(
 
         @NotNull(message = "La date de début est obligatoire")
         LocalDate dateDebut,

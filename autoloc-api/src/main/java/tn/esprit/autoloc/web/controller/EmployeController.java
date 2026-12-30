@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IEmployeService;
-import tn.esprit.autoloc.web.dto.EmployeRequest;
-import tn.esprit.autoloc.web.dto.EmployeResponse;
+import tn.esprit.autoloc.web.dto.EmployeRequestDTO;
+import tn.esprit.autoloc.web.dto.EmployeResponseDTO;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 
 @Tag(name = "Employés", description = "Gestion des employés des agences")
@@ -36,7 +36,7 @@ public class EmployeController {
     @Operation(summary = "Lister les employés")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<EmployeResponse> findAll() {
+    public List<EmployeResponseDTO> findAll() {
         return employeService.findAll();
     }
 
@@ -45,7 +45,7 @@ public class EmployeController {
     @ApiResponse(responseCode = "404", description = "Employé introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public EmployeResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public EmployeResponseDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return employeService.findById(id);
     }
 
@@ -66,7 +66,7 @@ public class EmployeController {
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public EmployeResponse create(@Valid @RequestBody EmployeRequest request) {
+    public EmployeResponseDTO create(@Valid @RequestBody EmployeRequestDTO request) {
         return employeService.create(request);
     }
 
@@ -86,7 +86,7 @@ public class EmployeController {
                     }
                     """)))
     @PutMapping("/{id}")
-    public EmployeResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody EmployeRequest request) {
+    public EmployeResponseDTO update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody EmployeRequestDTO request) {
         return employeService.update(id, request);
     }
 

@@ -7,14 +7,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.AffectationImpossibleException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.VehiculeMapper;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
+import tn.esprit.autoloc.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
-import tn.esprit.autoloc.web.dto.VehiculeRequest;
-import tn.esprit.autoloc.web.dto.VehiculeResponse;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.web.dto.VehiculeRequestDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -24,10 +27,11 @@ public class VehiculeServiceImpl implements IVehiculeService {
     private final IVehiculeRepository vehiculeRepository;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
+    private final IMaintenanceRepository maintenanceRepository;
     private final VehiculeMapper vehiculeMapper;
 
     @Override
-    public VehiculeResponse create(VehiculeRequest request) {
+    public VehiculeDTO create(VehiculeRequestDTO request) {
         Vehicule vehicule = vehiculeMapper.toEntity(request);
         associer(request, vehicule);
         return vehiculeMapper.toResponse(vehiculeRepository.save(vehicule));
@@ -35,18 +39,18 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
     @Override
     @Transactional(readOnly = true)
-    public VehiculeResponse findById(Long id) {
+    public VehiculeDTO findById(Long id) {
         return vehiculeMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<VehiculeResponse> findAll() {
+    public List<VehiculeDTO> findAll() {
         return vehiculeRepository.findAll().stream().map(vehiculeMapper::toResponse).toList();
     }
 
     @Override
-    public VehiculeResponse update(Long id, VehiculeRequest request) {
+    public VehiculeDTO update(Long id, VehiculeRequestDTO request) {
         Vehicule vehicule = findExisting(id);
         vehiculeMapper.update(request, vehicule);
         associer(request, vehicule);
@@ -58,7 +62,36 @@ public class VehiculeServiceImpl implements IVehiculeService {
         vehiculeRepository.delete(findExisting(id));
     }
 
-    private void associer(VehiculeRequest request, Vehicule vehicule) {
+    @Override
+    public VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = findExisting(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement));
+        if (vehicule.getEquipements().contains(equipement)) {
+            throw new AffectationImpossibleException("Le véhicule possède déjà cet équipement");
+        }
+        vehicule.getEquipements().add(equipement);
+        return vehiculeMapper.toResponse(vehiculeRepository.save(vehicule));
+    }
+
+    @Override
+    public VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation) {
+        Vehicule vehicule = vehiculeRepository.findByImmatriculation(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException("Véhicule introuvable : " + immatriculation));
+        List<Maintenance> maintenances = maintenanceRepository.findByDescription(description);
+        if (maintenances.isEmpty()) {
+            throw new ResourceNotFoundException("Maintenance introuvable : " + description);
+        }
+        if (maintenances.size() > 1) {
+            throw new AffectationImpossibleException("Plusieurs maintenances ont la description : " + description);
+        }
+        Maintenance maintenance = maintenances.get(0);
+        maintenance.setVehicule(vehicule);
+        maintenanceRepository.save(maintenance);
+        return vehiculeMapper.toResponse(vehicule);
+    }
+
+    private void associer(VehiculeRequestDTO request, Vehicule vehicule) {
         vehicule.setAgence(request.idAgence() == null ? null : agenceRepository.findById(request.idAgence())
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", request.idAgence())));
         if (request.idsEquipements() != null) {

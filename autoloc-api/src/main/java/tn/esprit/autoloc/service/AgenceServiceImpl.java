@@ -8,8 +8,8 @@ import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.repository.IAgenceRepository;
-import tn.esprit.autoloc.web.dto.AgenceRequest;
-import tn.esprit.autoloc.web.dto.AgenceResponse;
+import tn.esprit.autoloc.web.dto.AgenceRequestDTO;
+import tn.esprit.autoloc.web.dto.AgenceResponseDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -20,25 +20,25 @@ public class AgenceServiceImpl implements IAgenceService {
     private final AgenceMapper agenceMapper;
 
     @Override
-    public AgenceResponse create(AgenceRequest request) {
+    public AgenceResponseDTO create(AgenceRequestDTO request) {
         Agence agence = agenceMapper.toEntity(request);
         return agenceMapper.toResponse(agenceRepository.save(agence));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public AgenceResponse findById(Long id) {
+    public AgenceResponseDTO findById(Long id) {
         return agenceMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<AgenceResponse> findAll() {
+    public List<AgenceResponseDTO> findAll() {
         return agenceRepository.findAll().stream().map(agenceMapper::toResponse).toList();
     }
 
     @Override
-    public AgenceResponse update(Long id, AgenceRequest request) {
+    public AgenceResponseDTO update(Long id, AgenceRequestDTO request) {
         Agence agence = findExisting(id);
         agenceMapper.update(request, agence);
         return agenceMapper.toResponse(agenceRepository.save(agence));

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "5b0f6a52-6c1e-4d0e-9a55-a5a5a5a50005",
     "name": "AutoLoc",
-    "description": "Atelier 5 : tests de l'API AutoLoc. Chaque dossier se lance seul, dans l'ordre des requêtes.",
+    "description": "Tests de l'API AutoLoc. Chaque dossier se lance seul, dans l'ordre des requêtes.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -4376,6 +4376,1194 @@
                 "api",
                 "paiements",
                 "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Affectations (Atelier 7)",
+      "item": [
+        {
+          "name": "Préparation : client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idClient\", pm.response.json().idClient);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Affect {{$timestamp}}\",\n  \"prenom\": \"Sami\",\n  \"email\": \"Sami.{{$timestamp}}@example.com\",\n  \"numPermis\": \"Sami-{{$timestamp}}\",\n  \"dateInscription\": \"2026-11-02\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Préparation : second client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idClient2\", pm.response.json().idClient);",
+                  "pm.collectionVariables.set(\"nomClient\", pm.response.json().nom);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Affect {{$timestamp}}\",\n  \"prenom\": \"Leila\",\n  \"email\": \"Leila.{{$timestamp}}@example.com\",\n  \"numPermis\": \"Leila-{{$timestamp}}\",\n  \"dateInscription\": \"2026-11-02\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Préparation : équipement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idEquipement\", pm.response.json().idEquipement);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"libelle\": \"GPS {{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/equipements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "equipements"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Préparation : véhicule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idVehicule\", pm.response.json().idVehicule);",
+                  "pm.collectionVariables.set(\"immatriculation\", pm.response.json().immatriculation);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immatriculation\": \"AF {{$timestamp}}\",\n  \"marque\": \"Peugeot\",\n  \"modele\": \"208\",\n  \"categorie\": \"CITADINE\",\n  \"tarifJournalier\": 120,\n  \"statut\": \"DISPONIBLE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Préparation : second véhicule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idVehicule2\", pm.response.json().idVehicule);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immatriculation\": \"AG {{$timestamp}}\",\n  \"marque\": \"Peugeot\",\n  \"modele\": \"308\",\n  \"categorie\": \"BERLINE\",\n  \"tarifJournalier\": 150,\n  \"statut\": \"DISPONIBLE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Préparation : maintenance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idMaintenance\", pm.response.json().idMaintenance);",
+                  "pm.collectionVariables.set(\"description\", pm.response.json().description);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-12-01\",\n  \"description\": \"Vidange {{$timestamp}}\",\n  \"idVehicule\": {{idVehicule2}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/maintenances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "maintenances"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Préparation : contrat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idContrat\", pm.response.json().idContrat);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateSignature\": \"2031-03-10\",\n  \"montantTotal\": 480,\n  \"valide\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Préparation : réservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idReservation\", pm.response.json().idReservation);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2031-03-17\",\n  \"dateFin\": \"2031-03-20\",\n  \"statut\": \"EN_ATTENTE\",\n  \"idClient\": {{idClient}},\n  \"idVehicule\": {{idVehicule}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1. Affecter la réservation au client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"idClient correct\", () => pm.expect(String(pm.response.json().idClient)).to.eql(String(pm.collectionVariables.get(\"idClient2\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{idReservation}}/client?nom={{nomClient}}&prenom=Leila",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{idReservation}}",
+                "client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "{{nomClient}}"
+                },
+                {
+                  "key": "prenom",
+                  "value": "Leila"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1b. Client inconnu (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{idReservation}}/client?nom=Inconnu&prenom=Inconnu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{idReservation}}",
+                "client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "Inconnu"
+                },
+                {
+                  "key": "prenom",
+                  "value": "Inconnu"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Affecter un équipement au véhicule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Un équipement\", () => pm.expect(pm.response.json().equipements).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/{{idVehicule}}/equipements/{{idEquipement}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "{{idVehicule}}",
+                "equipements",
+                "{{idEquipement}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2b. Équipement déjà affecté (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/{{idVehicule}}/equipements/{{idEquipement}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "{{idVehicule}}",
+                "equipements",
+                "{{idEquipement}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Affecter la maintenance au véhicule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"idVehicule correct\", () => pm.expect(String(pm.response.json().idVehicule)).to.eql(String(pm.collectionVariables.get(\"idVehicule\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/affecter-maintenance?description={{description}}&immatriculation={{immatriculation}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "affecter-maintenance"
+              ],
+              "query": [
+                {
+                  "key": "description",
+                  "value": "{{description}}"
+                },
+                {
+                  "key": "immatriculation",
+                  "value": "{{immatriculation}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3b. La maintenance a changé de véhicule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"idVehicule correct\", () => pm.expect(String(pm.response.json().idVehicule)).to.eql(String(pm.collectionVariables.get(\"idVehicule\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/maintenances/{{idMaintenance}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "maintenances",
+                "{{idMaintenance}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3c. Immatriculation inconnue (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/affecter-maintenance?description={{description}}&immatriculation=INCONNUE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "affecter-maintenance"
+              ],
+              "query": [
+                {
+                  "key": "description",
+                  "value": "{{description}}"
+                },
+                {
+                  "key": "immatriculation",
+                  "value": "INCONNUE"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Affecter le contrat à la réservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"idReservation correct\", () => pm.expect(String(pm.response.json().idReservation)).to.eql(String(pm.collectionVariables.get(\"idReservation\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/affecter-reservation?dateSignature=2031-03-10&dateDebut=2031-03-17&dateFin=2031-03-20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "affecter-reservation"
+              ],
+              "query": [
+                {
+                  "key": "dateSignature",
+                  "value": "2031-03-10"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2031-03-17"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2031-03-20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4b. Déjà associé (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/affecter-reservation?dateSignature=2031-03-10&dateDebut=2031-03-17&dateFin=2031-03-20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "affecter-reservation"
+              ],
+              "query": [
+                {
+                  "key": "dateSignature",
+                  "value": "2031-03-10"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2031-03-17"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2031-03-20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4c. Date incorrecte (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/affecter-reservation?dateSignature=abc&dateDebut=2031-03-17&dateFin=2031-03-20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "affecter-reservation"
+              ],
+              "query": [
+                {
+                  "key": "dateSignature",
+                  "value": "abc"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2031-03-17"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2031-03-20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Créer une réservation et son contrat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idReservation2\", pm.response.json().idReservation);",
+                  "pm.collectionVariables.set(\"idContrat2\", pm.response.json().idContrat);",
+                  "pm.test(\"Contrat associé\", () => pm.expect(pm.response.json().idContrat).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservation\": {\n    \"dateDebut\": \"2031-03-17\",\n    \"dateFin\": \"2031-03-20\",\n    \"statut\": \"EN_ATTENTE\",\n    \"idClient\": {{idClient}},\n    \"idVehicule\": {{idVehicule}}\n  },\n  \"contrat\": {\n    \"dateSignature\": \"2031-03-10\",\n    \"montantTotal\": 480,\n    \"valide\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5b. Contrat absent (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservation\": {\n    \"dateDebut\": \"2031-03-17\",\n    \"dateFin\": \"2031-03-20\",\n    \"statut\": \"EN_ATTENTE\",\n    \"idClient\": {{idClient}},\n    \"idVehicule\": {{idVehicule}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4d. Critère ambigu (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/affecter-reservation?dateSignature=2031-03-10&dateDebut=2031-03-17&dateFin=2031-03-20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "affecter-reservation"
+              ],
+              "query": [
+                {
+                  "key": "dateSignature",
+                  "value": "2031-03-10"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2031-03-17"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2031-03-20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nettoyage : reservations idReservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{idReservation}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{idReservation}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nettoyage : reservations idReservation2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{idReservation2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{idReservation2}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nettoyage : contrats idContrat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/{{idContrat}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "{{idContrat}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nettoyage : contrats idContrat2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/{{idContrat2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "{{idContrat2}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nettoyage : maintenances idMaintenance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/maintenances/{{idMaintenance}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "maintenances",
+                "{{idMaintenance}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nettoyage : vehicules idVehicule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/{{idVehicule}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "{{idVehicule}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nettoyage : vehicules idVehicule2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/{{idVehicule2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "{{idVehicule2}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nettoyage : equipements idEquipement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/equipements/{{idEquipement}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "equipements",
+                "{{idEquipement}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nettoyage : clients idClient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/{{idClient}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{idClient}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nettoyage : clients idClient2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/{{idClient2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{idClient2}}"
               ]
             }
           },

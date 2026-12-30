@@ -9,8 +9,8 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.MaintenanceMapper;
 import tn.esprit.autoloc.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
-import tn.esprit.autoloc.web.dto.MaintenanceRequest;
-import tn.esprit.autoloc.web.dto.MaintenanceResponse;
+import tn.esprit.autoloc.web.dto.MaintenanceRequestDTO;
+import tn.esprit.autoloc.web.dto.MaintenanceResponseDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +22,7 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     private final MaintenanceMapper maintenanceMapper;
 
     @Override
-    public MaintenanceResponse create(MaintenanceRequest request) {
+    public MaintenanceResponseDTO create(MaintenanceRequestDTO request) {
         validate(request);
         Maintenance maintenance = maintenanceMapper.toEntity(request);
         associer(request, maintenance);
@@ -31,18 +31,18 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
 
     @Override
     @Transactional(readOnly = true)
-    public MaintenanceResponse findById(Long id) {
+    public MaintenanceResponseDTO findById(Long id) {
         return maintenanceMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<MaintenanceResponse> findAll() {
+    public List<MaintenanceResponseDTO> findAll() {
         return maintenanceRepository.findAll().stream().map(maintenanceMapper::toResponse).toList();
     }
 
     @Override
-    public MaintenanceResponse update(Long id, MaintenanceRequest request) {
+    public MaintenanceResponseDTO update(Long id, MaintenanceRequestDTO request) {
         Maintenance maintenance = findExisting(id);
         validate(request);
         maintenanceMapper.update(request, maintenance);
@@ -55,13 +55,13 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         maintenanceRepository.delete(findExisting(id));
     }
 
-    private void validate(MaintenanceRequest request) {
+    private void validate(MaintenanceRequestDTO request) {
         if (request.dateFin() != null && request.dateFin().isBefore(request.dateDebut())) {
             throw new IllegalArgumentException("La date de fin ne doit pas précéder la date de début");
         }
     }
 
-    private void associer(MaintenanceRequest request, Maintenance maintenance) {
+    private void associer(MaintenanceRequestDTO request, Maintenance maintenance) {
         maintenance.setVehicule(vehiculeRepository.findById(request.idVehicule())
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicule", request.idVehicule())));
     }

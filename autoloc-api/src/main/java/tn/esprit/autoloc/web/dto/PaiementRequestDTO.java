@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import tn.esprit.autoloc.domain.ModePaiement;
 
-public record PaiementRequest(
+public record PaiementRequestDTO(
 
         @NotNull(message = "Le montant est obligatoire")
         @Positive(message = "Le montant doit être strictement positif")

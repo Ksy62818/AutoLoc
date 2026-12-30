@@ -18,12 +18,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
-import tn.esprit.autoloc.web.dto.VehiculeRequest;
-import tn.esprit.autoloc.web.dto.VehiculeResponse;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.web.dto.VehiculeRequestDTO;
 
 @Tag(name = "Véhicules", description = "Gestion du parc de véhicules")
 @RestController
@@ -36,7 +37,7 @@ public class VehiculeController {
     @Operation(summary = "Lister les véhicules")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<VehiculeResponse> findAll() {
+    public List<VehiculeDTO> findAll() {
         return vehiculeService.findAll();
     }
 
@@ -45,7 +46,7 @@ public class VehiculeController {
     @ApiResponse(responseCode = "404", description = "Véhicule introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public VehiculeResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public VehiculeDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return vehiculeService.findById(id);
     }
 
@@ -71,7 +72,7 @@ public class VehiculeController {
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public VehiculeResponse create(@Valid @RequestBody VehiculeRequest request) {
+    public VehiculeDTO create(@Valid @RequestBody VehiculeRequestDTO request) {
         return vehiculeService.create(request);
     }
 
@@ -96,8 +97,31 @@ public class VehiculeController {
                     }
                     """)))
     @PutMapping("/{id}")
-    public VehiculeResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody VehiculeRequest request) {
+    public VehiculeDTO update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody VehiculeRequestDTO request) {
         return vehiculeService.update(id, request);
+    }
+
+    @Operation(summary = "Affecter un équipement à un véhicule")
+    @ApiResponse(responseCode = "200", description = "Équipement affecté")
+    @ApiResponse(responseCode = "404", description = "Véhicule ou équipement introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Équipement déjà affecté à ce véhicule",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @PutMapping("/{idVehicule}/equipements/{idEquipement}")
+    public VehiculeDTO affecterVehiculeAEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
+        return vehiculeService.affecterVehiculeAEquipement(idVehicule, idEquipement);
+    }
+
+    @Operation(summary = "Affecter une maintenance à un véhicule")
+    @ApiResponse(responseCode = "200", description = "Maintenance affectée")
+    @ApiResponse(responseCode = "404", description = "Véhicule ou maintenance introuvable",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @ApiResponse(responseCode = "409", description = "Plusieurs maintenances ont cette description",
+            content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
+    @PutMapping("/affecter-maintenance")
+    public VehiculeDTO affecterMaintenanceAvehicule(@RequestParam String description,
+            @RequestParam String immatriculation) {
+        return vehiculeService.affecterMaintenanceAvehicule(description, immatriculation);
     }
 
     @Operation(summary = "Supprimer un véhicule")

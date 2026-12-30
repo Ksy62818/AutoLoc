@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IClientService;
-import tn.esprit.autoloc.web.dto.ClientRequest;
-import tn.esprit.autoloc.web.dto.ClientResponse;
+import tn.esprit.autoloc.web.dto.ClientRequestDTO;
+import tn.esprit.autoloc.web.dto.ClientResponseDTO;
 import tn.esprit.autoloc.web.dto.ErreurReponse;
 
 @Tag(name = "Clients", description = "Gestion des clients")
@@ -36,7 +36,7 @@ public class ClientController {
     @Operation(summary = "Lister les clients")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée (éventuellement vide)")
     @GetMapping
-    public List<ClientResponse> findAll() {
+    public List<ClientResponseDTO> findAll() {
         return clientService.findAll();
     }
 
@@ -45,7 +45,7 @@ public class ClientController {
     @ApiResponse(responseCode = "404", description = "Client introuvable",
             content = @Content(schema = @Schema(implementation = ErreurReponse.class)))
     @GetMapping("/{id}")
-    public ClientResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
+    public ClientResponseDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return clientService.findById(id);
     }
 
@@ -68,7 +68,7 @@ public class ClientController {
                     """)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ClientResponse create(@Valid @RequestBody ClientRequest request) {
+    public ClientResponseDTO create(@Valid @RequestBody ClientRequestDTO request) {
         return clientService.create(request);
     }
 
@@ -92,7 +92,7 @@ public class ClientController {
                     }
                     """)))
     @PutMapping("/{id}")
-    public ClientResponse update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody ClientRequest request) {
+    public ClientResponseDTO update(@Parameter(description = "Identifiant") @PathVariable Long id, @Valid @RequestBody ClientRequestDTO request) {
         return clientService.update(id, request);
     }
 

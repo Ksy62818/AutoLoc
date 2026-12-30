@@ -10,7 +10,7 @@ import java.util.List;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 
-public record VehiculeRequest(
+public record VehiculeRequestDTO(
 
         @NotBlank(message = "L'immatriculation est obligatoire")
         @Size(max = 20, message = "L'immatriculation ne doit pas dépasser 20 caractères")

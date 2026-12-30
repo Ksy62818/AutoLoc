@@ -3,7 +3,7 @@ package tn.esprit.autoloc.web.dto;
 import java.time.LocalDate;
 import tn.esprit.autoloc.domain.StatutReservation;
 
-public record ReservationResponse(
+public record ReservationResponseDTO(
         Long idReservation,
         LocalDate dateDebut,
         LocalDate dateFin,

@@ -1,6 +1,6 @@
 package tn.esprit.autoloc.web.dto;
 
-public record AgenceResponse(
+public record AgenceResponseDTO(
         Long idAgence,
         String nom,
         String ville,

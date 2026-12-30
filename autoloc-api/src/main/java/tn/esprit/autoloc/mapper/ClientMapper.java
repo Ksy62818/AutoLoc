@@ -2,19 +2,19 @@ package tn.esprit.autoloc.mapper;
 
 import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.domain.Client;
-import tn.esprit.autoloc.web.dto.ClientRequest;
-import tn.esprit.autoloc.web.dto.ClientResponse;
+import tn.esprit.autoloc.web.dto.ClientRequestDTO;
+import tn.esprit.autoloc.web.dto.ClientResponseDTO;
 
 @Component
 public class ClientMapper {
 
-    public Client toEntity(ClientRequest request) {
+    public Client toEntity(ClientRequestDTO request) {
         Client client = new Client();
         update(request, client);
         return client;
     }
 
-    public void update(ClientRequest request, Client client) {
+    public void update(ClientRequestDTO request, Client client) {
         client.setNom(request.nom());
         client.setPrenom(request.prenom());
         client.setEmail(request.email());
@@ -23,8 +23,8 @@ public class ClientMapper {
         client.setDateInscription(request.dateInscription());
     }
 
-    public ClientResponse toResponse(Client client) {
-        return new ClientResponse(
+    public ClientResponseDTO toResponse(Client client) {
+        return new ClientResponseDTO(
                 client.getIdClient(),
                 client.getNom(),
                 client.getPrenom(),

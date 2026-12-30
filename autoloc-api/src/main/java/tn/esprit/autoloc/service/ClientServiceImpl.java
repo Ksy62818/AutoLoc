@@ -8,8 +8,8 @@ import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.ClientMapper;
 import tn.esprit.autoloc.repository.IClientRepository;
-import tn.esprit.autoloc.web.dto.ClientRequest;
-import tn.esprit.autoloc.web.dto.ClientResponse;
+import tn.esprit.autoloc.web.dto.ClientRequestDTO;
+import tn.esprit.autoloc.web.dto.ClientResponseDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -20,25 +20,25 @@ public class ClientServiceImpl implements IClientService {
     private final ClientMapper clientMapper;
 
     @Override
-    public ClientResponse create(ClientRequest request) {
+    public ClientResponseDTO create(ClientRequestDTO request) {
         Client client = clientMapper.toEntity(request);
         return clientMapper.toResponse(clientRepository.save(client));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ClientResponse findById(Long id) {
+    public ClientResponseDTO findById(Long id) {
         return clientMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ClientResponse> findAll() {
+    public List<ClientResponseDTO> findAll() {
         return clientRepository.findAll().stream().map(clientMapper::toResponse).toList();
     }
 
     @Override
-    public ClientResponse update(Long id, ClientRequest request) {
+    public ClientResponseDTO update(Long id, ClientRequestDTO request) {
         Client client = findExisting(id);
         clientMapper.update(request, client);
         return clientMapper.toResponse(clientRepository.save(client));

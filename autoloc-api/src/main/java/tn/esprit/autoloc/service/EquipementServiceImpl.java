@@ -8,8 +8,8 @@ import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.EquipementMapper;
 import tn.esprit.autoloc.repository.IEquipementRepository;
-import tn.esprit.autoloc.web.dto.EquipementRequest;
-import tn.esprit.autoloc.web.dto.EquipementResponse;
+import tn.esprit.autoloc.web.dto.EquipementRequestDTO;
+import tn.esprit.autoloc.web.dto.EquipementResponseDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -20,25 +20,25 @@ public class EquipementServiceImpl implements IEquipementService {
     private final EquipementMapper equipementMapper;
 
     @Override
-    public EquipementResponse create(EquipementRequest request) {
+    public EquipementResponseDTO create(EquipementRequestDTO request) {
         Equipement equipement = equipementMapper.toEntity(request);
         return equipementMapper.toResponse(equipementRepository.save(equipement));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public EquipementResponse findById(Long id) {
+    public EquipementResponseDTO findById(Long id) {
         return equipementMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<EquipementResponse> findAll() {
+    public List<EquipementResponseDTO> findAll() {
         return equipementRepository.findAll().stream().map(equipementMapper::toResponse).toList();
     }
 
     @Override
-    public EquipementResponse update(Long id, EquipementRequest request) {
+    public EquipementResponseDTO update(Long id, EquipementRequestDTO request) {
         Equipement equipement = findExisting(id);
         equipementMapper.update(request, equipement);
         return equipementMapper.toResponse(equipementRepository.save(equipement));

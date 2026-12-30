@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
-public record MaintenanceRequest(
+public record MaintenanceRequestDTO(
 
         @NotNull(message = "La date de début est obligatoire")
         LocalDate dateDebut,

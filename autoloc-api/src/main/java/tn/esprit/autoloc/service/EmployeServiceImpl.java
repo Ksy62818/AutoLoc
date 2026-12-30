@@ -9,8 +9,8 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.EmployeMapper;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEmployeRepository;
-import tn.esprit.autoloc.web.dto.EmployeRequest;
-import tn.esprit.autoloc.web.dto.EmployeResponse;
+import tn.esprit.autoloc.web.dto.EmployeRequestDTO;
+import tn.esprit.autoloc.web.dto.EmployeResponseDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +22,7 @@ public class EmployeServiceImpl implements IEmployeService {
     private final EmployeMapper employeMapper;
 
     @Override
-    public EmployeResponse create(EmployeRequest request) {
+    public EmployeResponseDTO create(EmployeRequestDTO request) {
         Employe employe = employeMapper.toEntity(request);
         associer(request, employe);
         return employeMapper.toResponse(employeRepository.save(employe));
@@ -30,18 +30,18 @@ public class EmployeServiceImpl implements IEmployeService {
 
     @Override
     @Transactional(readOnly = true)
-    public EmployeResponse findById(Long id) {
+    public EmployeResponseDTO findById(Long id) {
         return employeMapper.toResponse(findExisting(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<EmployeResponse> findAll() {
+    public List<EmployeResponseDTO> findAll() {
         return employeRepository.findAll().stream().map(employeMapper::toResponse).toList();
     }
 
     @Override
-    public EmployeResponse update(Long id, EmployeRequest request) {
+    public EmployeResponseDTO update(Long id, EmployeRequestDTO request) {
         Employe employe = findExisting(id);
         employeMapper.update(request, employe);
         associer(request, employe);
@@ -53,7 +53,7 @@ public class EmployeServiceImpl implements IEmployeService {
         employeRepository.delete(findExisting(id));
     }
 
-    private void associer(EmployeRequest request, Employe employe) {
+    private void associer(EmployeRequestDTO request, Employe employe) {
         employe.setAgence(request.idAgence() == null ? null : agenceRepository.findById(request.idAgence())
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", request.idAgence())));
     }

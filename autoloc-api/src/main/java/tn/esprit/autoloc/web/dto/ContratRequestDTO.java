@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-public record ContratRequest(
+public record ContratRequestDTO(
 
         @NotNull(message = "La date de signature est obligatoire")
         LocalDate dateSignature,
@@ -21,6 +21,6 @@ public record ContratRequest(
         @NotNull(message = "L'indicateur de validité est obligatoire")
         Boolean valide,
 
-        List<@Valid @NotNull(message = "Un paiement ne peut pas être vide") PaiementRequest> paiements
+        List<@Valid @NotNull(message = "Un paiement ne peut pas être vide") PaiementRequestDTO> paiements
 ) {
 }
